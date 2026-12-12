@@ -5,6 +5,10 @@ use warnings;
 use base qw( Alien::Base );
 use 5.008004;
 
+sub share_dir {
+    return shift->runtime_prop->{share_dir};
+}
+
 1;
 
 =head1 NAME

@@ -1,4 +1,5 @@
 use alienfile;
+use Path::Tiny;
 
 plugin PkgConfig => 'opencv4';
 
@@ -65,4 +66,25 @@ share {
     [ '%{make}', qw( -C build ) ],
     [ '%{make}', qw( -C build ), 'install' ],
   ];
-}
+};
+
+after gather => sub {
+    my $build = shift;
+    if ($build->runtime_prop->{install_type} eq 'system') {
+        my $prefix = `pkg-config --variable=prefix opencv4`;
+        chomp $prefix;
+        my @share_dirs = (
+            ## for Linux
+            path($prefix)->child('share', 'opencv4'),
+            ## for MacOS MacPorts
+            path($prefix)->child('share', 'data'),
+        );
+        foreach my $share_dir (@share_dirs) {
+            if (-e $share_dir and -e $share_dir->child('haarcascades')) {
+                $build->runtime_prop->{share_dir} = $share_dir->stringify;
+                last;
+            }
+        }
+        $build->log("Share Dir: " . $build->runtime_prop->{share_dir});
+    }
+};
