@@ -15,6 +15,7 @@ env:
     base-devel
     unzip
     mingw-w64-x86_64-toolchain
+    mingw-w64-x86_64-make
     mingw-w64-x86_64-perl
     mingw-w64-x86_64-curl
     mingw-w64-x86_64-cmake
@@ -142,9 +143,19 @@ jobs:
         run:
           yes | cpan -T App::cpanminus || true
 
-      - name: Install Perl deps
+      - name: Install dev release of Net::SSLeay (MSYS2/MinGW)
+        if: runner.os == 'Windows' && matrix.dist == 'msys2' && matrix.alien-install-type == 'share'
+        shell: msys2 {0}
+        env:
+          LC_ALL: C
         run: |
-          cpanm --notest --installdeps .
+          cpanm --verbose --notest --dev Net::SSLeay
+
+      - name: Install Perl deps
+        env:
+          LC_ALL: C
+        run: |
+          cpanm --verbose --notest --installdeps .
 
       - name: Set ALIEN_INSTALL_TYPE
         shell: bash
