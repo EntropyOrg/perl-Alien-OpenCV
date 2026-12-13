@@ -47,7 +47,13 @@ share {
   my @cmake_opencv_opts = qw(
     -DBUILD_TESTS=OFF
     -DOPENCV_GENERATE_PKGCONFIG=ON
-
+    -DBUILD_PERF_TESTS=OFF
+    -DBUILD_EXAMPLES=OFF
+    -DWITH_CUDA=OFF
+    -DWITH_OPENCL=OFF
+    -DOPENCV_ENABLE_NONFREE=OFF
+    -DBUILD_DOCS=OFF
+    -DWITH_TBB=OFF
     -DBUILD_opencv_java=OFF
     -DBUILD_opencv_js=OFF
     -DBUILD_opencv_python2=OFF

@@ -4,9 +4,32 @@ use strict;
 use warnings;
 use base qw( Alien::Base );
 use 5.008004;
+use Path::Tiny;
 
 sub share_dir {
-    return shift->runtime_prop->{share_dir};
+    my $self = shift;
+    return $self->runtime_prop->{share_dir} if defined $self->runtime_prop->{share_dir};
+    my @includes = grep { /[\\\/]include[\\\/]opencv4/ } split/-I/, $self->cflags;
+    my $result;
+    foreach my $inc (@includes) {
+        my $prefix = path($inc)->parent(2);
+        my @share_dirs = (
+            ## for Linux
+            path($prefix)->child('share', 'opencv4'),
+            ## for MacOS MacPorts, both options below
+            path($prefix)->child('share', 'data'),
+            path($prefix)->child('libexec', 'opencv4', 'share', 'data'),
+        );
+        foreach my $share_dir (@share_dirs) {
+            if (-e $share_dir and -e $share_dir->child('haarcascades')) {
+                $result = $share_dir->stringify;
+                last;
+            }
+        }
+        last if $result;
+    }
+    $self->runtime_prop->{share_dir} = $result;
+    return $self->runtime_prop->{share_dir};
 }
 
 1;
