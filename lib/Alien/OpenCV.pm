@@ -5,14 +5,27 @@ use warnings;
 use base qw( Alien::Base );
 use 5.008004;
 use Path::Tiny;
+use Text::ParseWords qw(shellwords);
 
 sub share_dir {
     my $self = shift;
     return $self->runtime_prop->{share_dir} if defined $self->runtime_prop->{share_dir};
-    my @includes = grep { /[\\\/]include[\\\/]opencv4/ } split/-I/, $self->cflags;
-    my $result;
+    my @prefixes = ();
+    push @prefixes, $self->runtime_prop->{prefix} if defined $self->runtime_prop->{prefix};
+    my @includes = grep { /[\\\/]include[\\\/]?/ } shellwords($self->cflags);
+    @includes = map { substr $_, 2 } @includes;#remove -I from the front
     foreach my $inc (@includes) {
-        my $prefix = path($inc)->parent(2);
+        my $parent = path($inc)->parent(1)->stringify;
+        if ($parent =~ /include$/) {
+            ## on Unix platforms the include directory ends with include/opencv4
+            push @prefixes, path($inc)->parent(2)->stringify;
+        } else {
+            # on Windows mingw/strawberry the include folder ends with include
+            push @prefixes, $parent;## mingw/strawberry
+        }
+    }
+    my $result;
+    foreach my $prefix (@prefixes) {
         my @share_dirs = (
             ## for Linux
             path($prefix)->child('share', 'opencv4'),
