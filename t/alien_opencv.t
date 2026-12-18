@@ -6,6 +6,10 @@ use Alien::OpenCV;
 alien_diag 'Alien::OpenCV';
 alien_ok 'Alien::OpenCV';
 
+my $ocv = Alien::OpenCV->new;
+isnt $ocv->share_dir, undef, "share_dir exists: " . $ocv->share_dir;
+
+#
 # my $xs = <<'END';
 # #include "EXTERN.h"
 # #include "perl.h"
