@@ -77,7 +77,7 @@ after gather => sub {
         $prefix = `pkg-config --variable=prefix opencv4`;
         chomp $prefix;
     }
-    $prefix //= $build->runtime_prop->{prefix};
+    $prefix = $build->runtime_prop->{prefix} if not defined $prefix;
     if (defined $prefix) {
         my @share_dirs = (
             ## for Linux
